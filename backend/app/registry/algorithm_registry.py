@@ -99,7 +99,7 @@ ALGORITHMS = [
         "unit": 1,
         "description": "A public-key cryptosystem based on modular arithmetic and integer factorization.",
         "operations": ["key_generation", "encrypt", "decrypt"],
-        "available": False,
+        "available": True,
     },
     {
         "id": "diffie-hellman",

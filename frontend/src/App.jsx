@@ -10,6 +10,7 @@ import PlayfairCipher from './pages/algorithms/PlayfairCipher.jsx'
 import HillCipher from './pages/algorithms/HillCipher.jsx'
 import TranspositionCipher from './pages/algorithms/TranspositionCipher.jsx'
 import RC4Cipher from './pages/algorithms/RC4Cipher.jsx'
+import RSACipher from './pages/algorithms/RSACipher.jsx'
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="algorithms/hill" element={<HillCipher />} />
         <Route path="algorithms/transposition" element={<TranspositionCipher />} />
         <Route path="algorithms/rc4" element={<RC4Cipher />} />
+        <Route path="algorithms/rsa" element={<RSACipher />} />
         
         {/* Generic fallback for algorithms not yet implemented */}
         <Route path="algorithms/:slug" element={<ComingSoon title="Algorithm page" note="The two-panel algorithm page arrives in Phase 3." />} />

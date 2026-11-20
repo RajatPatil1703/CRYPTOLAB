@@ -9,6 +9,7 @@ from app.api.v1.endpoints import (
     hill,
     transposition,
     rc4,
+    rsa,
 )
 
 
@@ -49,4 +50,9 @@ router.include_router(
 router.include_router(
     transposition.router,
     tags=["Transposition Cipher"]
+)
+
+router.include_router(
+    rsa.router,
+    tags=["RSA"]
 )

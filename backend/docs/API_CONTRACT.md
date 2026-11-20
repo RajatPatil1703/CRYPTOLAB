@@ -106,3 +106,24 @@ Invalid input uses the standard 422 error envelope. RC4 is obsolete and unsafe
 for real-world security.
 
 Keystream correctness is tested against [RFC 6229, section 2](https://www.rfc-editor.org/rfc/rfc6229.html#section-2).
+
+## RSA execution (educational textbook RSA)
+
+`POST /algorithms/rsa/execute` accepts decimal strings to preserve integer precision. The default `demo` operation performs key generation, encryption, and decryption in one trace. Use `operation: "encrypt"` for the same key-and-encrypt calculation, or `operation: "decrypt"` with ciphertext blocks to decrypt supplied data:
+
+```json
+{"inputs":{"p":"61","q":"53","e":"17","text":"A"},"options":{"show_steps":true}}
+```
+
+For decryption, pass `{"operation":"decrypt","inputs":{"p":"61","q":"53","e":"17","ciphertext":["2790"]}}`.
+
+The service validates distinct probable primes `p` and `q`, `1 < e < φ(n)`, and
+`gcd(e, φ(n)) = 1`; it calculates `d` using the modular inverse. Python arbitrary-
+precision integers handle all key arithmetic and modular exponentiation. Plaintext
+is UTF-8 encoded and each byte is encrypted as a separate RSA block, requiring
+`n > 255`. For the example above, `n=3233`, `φ(n)=3120`, `d=2753`, and the
+ciphertext block is `2790`, which decrypts to byte `65` (`A`). The response includes
+all calculated key values, ciphertext blocks, recovered text, and a ten-step trace.
+The probable-prime test uses 32 Miller-Rabin rounds; each composite candidate has
+at most a `2^-64` false-acceptance bound. This is textbook RSA without padding and
+is strictly for education; use RSA-OAEP from a trusted library for real data.
