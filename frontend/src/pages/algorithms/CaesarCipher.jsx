@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import AlgorithmPage from '../../components/layout/AlgorithmPage';
 import OutputConsole from '../../components/visualizations/OutputConsole';
 import client from '../../services/api/client';
@@ -24,9 +24,9 @@ const CaesarCipher = () => {
           show_steps: true
         }
       };
-      
+
       const response = await client.post('/algorithms/caesar/execute', payload);
-      
+
       if (response.data && response.data.success) {
         setExecutionData(response.data.data);
       } else {
@@ -69,7 +69,7 @@ const CaesarCipher = () => {
       <div className="space-y-4">
         <div>
           <label className="block text-sm font-medium mb-1">Input Text *</label>
-          <textarea 
+          <textarea
             value={inputData.text}
             onChange={(e) => setInputData({...inputData, text: e.target.value})}
             className="w-full p-2.5 border rounded-lg dark:bg-gray-800 dark:border-gray-700 focus:ring-2 focus:ring-green-500 outline-none"
@@ -77,12 +77,12 @@ const CaesarCipher = () => {
             placeholder="Enter text to process..."
           />
         </div>
-        
+
         <div className="flex gap-4">
           <div className="flex-1">
             <label className="block text-sm font-medium mb-1">Key (Shift) *</label>
-            <input 
-              type="number" 
+            <input
+              type="number"
               value={inputData.key}
               onChange={(e) => setInputData({...inputData, key: e.target.value})}
               className="w-full p-2.5 border rounded-lg dark:bg-gray-800 dark:border-gray-700 focus:ring-2 focus:ring-green-500 outline-none"
@@ -90,7 +90,7 @@ const CaesarCipher = () => {
           </div>
           <div className="flex-1">
             <label className="block text-sm font-medium mb-1">Mode</label>
-            <select 
+            <select
               value={inputData.operation}
               onChange={(e) => setInputData({...inputData, operation: e.target.value})}
               className="w-full p-2.5 border rounded-lg dark:bg-gray-800 dark:border-gray-700 focus:ring-2 focus:ring-green-500 outline-none"
@@ -108,14 +108,14 @@ const CaesarCipher = () => {
         )}
 
         <div className="flex gap-3 pt-4">
-          <button 
+          <button
             onClick={handleExecute}
             disabled={loading || !inputData.text}
             className="flex-1 px-4 py-2.5 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
           >
             {loading ? 'Processing...' : '▶ Run cipher'}
           </button>
-          <button 
+          <button
             onClick={handleReset}
             className="px-4 py-2.5 bg-white border border-gray-300 text-gray-700 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200 font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           >
@@ -127,17 +127,17 @@ const CaesarCipher = () => {
   );
 
   return (
-    <AlgorithmPage 
+    <AlgorithmPage
       title="Caesar Cipher"
       category="Symmetric Cryptography"
       theoryContent={theoryContent}
       formulasContent={formulasContent}
       playgroundInputs={playgroundInputs}
       outputConsole={
-        <OutputConsole 
-          steps={executionData?.steps} 
-          outputText={executionData?.output_text} 
-          status={executionData ? 'success' : 'idle'} 
+        <OutputConsole data={executionData}
+          steps={executionData?.steps}
+          outputText={executionData?.output_text}
+          status={executionData ? 'success' : 'idle'}
         />
       }
     />

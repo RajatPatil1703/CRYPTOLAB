@@ -56,3 +56,12 @@ router.include_router(
     rsa.router,
     tags=["RSA"]
 )
+
+from app.api.v1.endpoints import chapter_labs
+router.include_router(chapter_labs.router, tags=["Chapters 3 and 4"])
+
+from app.api.v1.endpoints import security_labs
+router.include_router(security_labs.router, tags=["Chapters 5 through 8"])
+
+from app.api.v1.endpoints import completion_labs
+router.include_router(completion_labs.router, tags=["Syllabus completion exercises"])

@@ -1,4 +1,5 @@
-﻿import { useState } from 'react'
+import AlgorithmVisualization from '../../components/visualizations/AlgorithmVisualization.jsx'
+import { useState } from 'react'
 import AlgorithmPage from '../../components/layout/AlgorithmPage'
 import TerminalEmpty from '../../components/visualizations/TerminalEmpty.jsx'
 import client from '../../services/api/client'
@@ -106,6 +107,7 @@ export default function SequenceCipher({ cipher }) {
 
   const output = <div aria-live="polite" aria-busy={loading} className="min-h-[300px] p-4 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-900 space-y-5">
     {!result ? <TerminalEmpty loading={loading} /> : <>
+      <AlgorithmVisualization slug={cipher} result={result} operation={result.operation} />
       <div className="p-3 bg-green-100/50 dark:bg-green-900/20 rounded-lg">
         <h3 className="font-semibold text-green-800 dark:text-green-400">{result.operation === 'encrypt' ? isRC4 ? 'Ciphertext (hexadecimal)' : 'Ciphertext' : 'Decrypted text'}</h3>
         <p className="font-mono text-lg break-all whitespace-pre-wrap mt-1">{result.output_text}</p>

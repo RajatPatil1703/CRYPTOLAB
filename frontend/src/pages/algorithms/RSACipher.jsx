@@ -1,3 +1,5 @@
+import AlgorithmVisualization from '../../components/visualizations/AlgorithmVisualization.jsx'
+import PlaybackControls from '../../components/visualizations/PlaybackControls.jsx'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Dice5, Play, RotateCcw } from 'lucide-react'
 import AlgorithmPage from '../../components/layout/AlgorithmPage.jsx'
@@ -118,7 +120,9 @@ export default function RSACipher() {
     <p className="rsa-hint">Default values demonstrate the classic key pair (61, 53), e = 17, d = 2753. Message blocks are UTF-8 bytes, each less than n.</p>
   </div>
 
-  const output = !result ? <div className="terminal-empty"><p>Choose p, q, e, and a message, then run the RSA demonstration.</p><small>The calculated trace appears here.</small></div> : <div className="rsa-output" aria-live="polite">
+  const output = !result ? <div className="terminal-empty"><p>Choose p, q, e, and a message, then run the RSA demonstration.</p><small>The calculated trace appears here.</small></div> : <div className="rsa-output">
+    <PlaybackControls count={result.steps.length} index={stepIndex} onChange={setStepIndex} runKey={result} />
+    <AlgorithmVisualization slug="rsa" result={result} operation={operation} index={stepIndex} onIndexChange={setStepIndex} showControls={false} />
     <div className="rsa-progress"><span>STEP {stepIndex + 1} / {result.steps.length}</span><div><i style={{ width: `${((stepIndex + 1) / result.steps.length) * 100}%` }} /></div></div>
     <article className="rsa-step" key={`${stepIndex}-${result.steps[stepIndex]?.number}`}>
       <span className="rsa-step-number">{String(result.steps[stepIndex].number).padStart(2, '0')}</span>
@@ -131,10 +135,6 @@ export default function RSACipher() {
       {result.steps.length === 10 && (stepIndex === 7 || stepIndex === 8) && <div className="rsa-visual-flow rsa-block-flow"><span>{stepIndex === 7 ? 'Plain bytes' : 'Cipher blocks'} <b>{stepIndex === 7 ? `[${result.plaintext_bytes.join(', ')}]` : `[${result.ciphertext.join(', ')}]`}</b></span><i>→</i><span>{stepIndex === 7 ? 'Cipher blocks' : 'Recovered bytes'} <b>{stepIndex === 7 ? `[${result.ciphertext.join(', ')}]` : `[${result.recovered_bytes.join(', ')}]`}</b></span></div>}
       {result.steps.length === 10 && stepIndex === 9 && <div className="rsa-recovered">✓ {JSON.stringify(result.recovered_text)} recovered</div>}
     </article>
-    <div className="rsa-step-controls">
-      <button type="button" className="rsa-secondary" onClick={() => setStepIndex((i) => Math.max(0, i - 1))} disabled={stepIndex === 0}><ArrowLeft size={15} /> Previous</button>
-      <button type="button" className="rsa-secondary" onClick={() => setStepIndex((i) => Math.min(result.steps.length - 1, i + 1))} disabled={stepIndex === result.steps.length - 1}>Next <ArrowRight size={15} /></button>
-    </div>
     <div className="rsa-results">
       <h3>Computed key pair</h3><p>Public <code>({result.public_key.e}, {result.public_key.n})</code></p><p>Private <code>({result.private_key.d}, {result.private_key.n})</code></p>
       <h3>Ciphertext blocks</h3><code className="rsa-blocks">[{result.ciphertext.join(', ')}]</code>
