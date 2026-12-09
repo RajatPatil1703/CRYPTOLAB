@@ -10,11 +10,13 @@ from app.api.v1.endpoints import (
     transposition,
     rc4,
     rsa,
+    aes,
 )
 
 
 router = APIRouter()
 router.include_router(rc4.router, tags=["RC4"])
+router.include_router(aes.router, tags=["AES"])
 
 router.include_router(
     health.router,

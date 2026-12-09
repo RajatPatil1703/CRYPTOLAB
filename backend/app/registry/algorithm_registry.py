@@ -87,9 +87,9 @@ ALGORITHMS = [
         "slug": "aes",
         "category": "symmetric",
         "unit": 1,
-        "description": "A standardized symmetric block cipher.",
+        "description": "An AES-128 single-block lab with optional key-expansion and round traces.",
         "operations": ["encrypt", "decrypt"],
-        "available": False,
+        "available": True,
     },
     {
         "id": "rsa",
