@@ -8,6 +8,7 @@ export const lessons = [
   { slug: 'transposition', name: 'Transposition Cipher', description: 'Same letters, new order. Experiment with permutations.' },
   { slug: 'rc4', name: 'RC4', description: 'Follow a stream cipher, one byte at a time.' },
   { slug: 'rsa', name: 'RSA', description: 'Build a public and private key, then follow each RSA calculation.' },
+  { slug: 'aes', name: 'AES', description: 'Explore AES-128 state transformations, key expansion, and round-by-round encryption.', chapter: 2 },
   {"slug": "diffie-hellman", "name": "Diffie-Hellman Key Exchange", "chapter": 3, "description": "Compute both public values and verify the shared secret."},
   {"slug": "elgamal", "name": "ElGamal Cryptosystem", "chapter": 3, "description": "Generate a public key, encrypt a numeric message, and recover it."},
   {"slug": "ecc", "name": "Elliptic Curve Cryptography", "chapter": 3, "description": "Explore point addition, doubling, key generation, and EC ElGamal encryption."},

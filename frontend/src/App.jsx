@@ -14,6 +14,7 @@ import HillCipher from './pages/algorithms/HillCipher.jsx'
 import TranspositionCipher from './pages/algorithms/TranspositionCipher.jsx'
 import RC4Cipher from './pages/algorithms/RC4Cipher.jsx'
 import RSACipher from './pages/algorithms/RSACipher.jsx'
+import AESCipher from './pages/algorithms/AESCipher.jsx'
 
 export default function App() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="algorithms/transposition" element={<TranspositionCipher />} />
         <Route path="algorithms/rc4" element={<RC4Cipher />} />
         <Route path="algorithms/rsa" element={<RSACipher />} />
+        <Route path="algorithms/aes" element={<AESCipher />} />
         
         <Route path="algorithms/diffie-hellman" element={<ChapterLab key="diffie-hellman" slug="diffie-hellman" />} />
         <Route path="algorithms/elgamal" element={<ChapterLab key="elgamal" slug="elgamal" />} />
