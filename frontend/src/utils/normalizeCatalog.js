@@ -1,8 +1,6 @@
 /**
- * PROVISIONAL ADAPTER
- * The only place that knows the shape of GET /algorithms and GET /categories.
- * Field names below are assumptions until the real contract is confirmed;
- * update the pick() lists here and nothing else in the UI needs to change.
+ * Normalizes the backend algorithm and category responses.
+ * Keeps API response mapping centralized for the frontend.
  */
 const pick = (obj, keys, fallback = undefined) => {
   for (const k of keys) if (obj?.[k] !== undefined && obj?.[k] !== null) return obj[k]
@@ -18,7 +16,15 @@ export function normalizeAlgorithm(raw) {
     name: pick(raw, ['name', 'title'], 'Untitled algorithm'),
     description: pick(raw, ['description', 'summary'], ''),
     kind: pick(raw, ['type', 'kind', 'family'], ''),
-    unitKey: String(catObj ? pick(catObj, ['slug', 'id', 'name']) : pick(raw, ['category_id', 'category_slug', 'unit_id', 'unit', 'chapter', 'category'], 'other')),
+    unitKey: String(
+      catObj
+        ? pick(catObj, ['slug', 'id', 'name'])
+        : pick(
+          raw,
+          ['category_id', 'category_slug', 'category', 'unit_id', 'unit', 'chapter'],
+          'other'
+        )
+    ),
     unitName: catObj ? pick(catObj, ['name', 'title']) : undefined,
     available: pick(raw, ['available', 'is_available', 'implemented', 'enabled'], true) !== false,
   }

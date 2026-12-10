@@ -150,17 +150,25 @@ const HillCipher = () => {
         simultaneously via matrix multiplication, each ciphertext letter depends on every plaintext
         letter in its block—effectively masking single-letter frequencies.
       </p>
-      <h3 className="font-semibold text-gray-900 dark:text-white pt-1">Applications &amp; Limitations</h3>
-      <ul className="list-disc pl-5 space-y-1">
-        <li>
-          <strong>Educational value:</strong> Demonstrates diffusion, modular matrix inversion, and
-          invertibility conditions ($\gcd(\det(K), 26) = 1$).
-        </li>
-        <li>
-          <strong>Vulnerability:</strong> Completely linear, making it vulnerable to{' '}
-          <strong>known-plaintext attacks</strong> once $n$ linearly independent blocks are known.
-        </li>
-      </ul>
+      <h3 className="font-semibold text-gray-900 dark:text-white pt-1">
+  Applications &amp; Limitations
+</h3>
+
+<ul className="list-disc pl-5 space-y-1">
+  <li>
+    <strong>Educational value:</strong> Demonstrates diffusion, modular matrix inversion,
+    and invertibility conditions (
+    <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">
+      gcd(det(K), 26) = 1
+    </code>
+    ).
+  </li>
+
+  <li>
+    <strong>Vulnerability:</strong> Completely linear, making it vulnerable to{' '}
+    <strong>known-plaintext attacks</strong> once n linearly independent blocks are known.
+  </li>
+</ul>
     </div>
   );
 
