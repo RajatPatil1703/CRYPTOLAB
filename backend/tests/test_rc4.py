@@ -46,7 +46,7 @@ def test_decryption_accepts_spaced_hex():
     (" ", "Key", "decrypt"), ("text", "", "encrypt"),
     ("text", "é" * 129, "encrypt"), ("00", "Key", "decrypt"),
     ("x" * 32769, "Key", "encrypt"),
-])
+], ids=["odd-hex", "invalid-hex", "empty-ciphertext", "empty-key", "oversized-key", "invalid-utf8", "oversized-message"])
 def test_invalid_inputs(text, key, operation):
     response = execute(text, key, operation)
     assert response.status_code == 422

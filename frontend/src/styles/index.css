@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 @theme {
   --font-sans: "Segoe UI", Arial, sans-serif;
@@ -234,3 +234,23 @@ a { text-decoration: none; }
 @media (max-width: 420px) { .course-grid { grid-template-columns: 1fr; } .course-button span { display: none; } .course-button { padding-inline: 10px; } .course-hero h1 { font-size: 34px; } .eyebrow { font-size: 8px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
+
+/* The shared workspace preserves panel sizes across lessons and reloads. */
+.experiment-panel.resizable-workspace {
+  display: grid;
+  grid-template-rows: 42px minmax(0, var(--playground-share)) 22px minmax(0, var(--terminal-share));
+}
+.resizable-workspace > .workspace-editor { min-height: 0; overflow-y: auto; flex: none; }
+.resizable-workspace > .terminal-panel { min-height: 0; max-height: none; border-top: 0; flex: none; }
+.resizable-workspace .terminal-content { min-height: 0; }
+.workspace-resizer { display: flex; align-items: stretch; position: relative; min-width: 0; background: #172237; border-block: 1px solid #42526c; color: #91a4c2; }
+.workspace-resize-handle { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: center; gap: 10px; cursor: row-resize; touch-action: none; user-select: none; font: 9px var(--font-mono); }
+.workspace-resize-handle svg { color: #b4c6e0; flex-shrink: 0; }
+.workspace-resize-handle:hover, .workspace-resize-handle:focus-visible, .is-resizing .workspace-resize-handle { background: #263b57; color: #e1edff; }
+.workspace-resize-handle:focus-visible { outline: 2px solid #26b8f6; outline-offset: -2px; z-index: 1; }
+.workspace-resize-reset { display: grid; place-items: center; width: 28px; padding: 0; color: #9eb4d3; border-left: 1px solid #42526c; background: transparent; }
+.workspace-resize-reset:hover { color: #e1edff; background: #263b57; }
+.resizable-workspace.is-resizing { cursor: row-resize; user-select: none; }
+@media (max-width: 700px) {
+  .experiment-panel.resizable-workspace { height: max(640px, calc(100dvh - 118px)); min-height: 0; flex-shrink: 0; }
+}

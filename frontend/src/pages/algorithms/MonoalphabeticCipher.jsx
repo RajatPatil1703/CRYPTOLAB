@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import AlgorithmPage from '../../components/layout/AlgorithmPage';
 import MonoalphabeticConsole from '../../components/visualizations/MonoalphabeticConsole';
 import client from '../../services/api/client';
@@ -151,8 +151,8 @@ const MonoalphabeticCipher = () => {
           steps={executionData?.steps} 
           outputText={executionData?.output_text} 
           status={executionData ? 'success' : 'idle'} 
-          cipherKey={inputData.key}
-          operation={inputData.operation}
+          cipherKey={executionData?.key || inputData.key}
+          operation={executionData?.operation || inputData.operation}
         />
       }
     />

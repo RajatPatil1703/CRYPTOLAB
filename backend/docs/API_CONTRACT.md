@@ -244,3 +244,323 @@ authentication, padding, cipher mode, or production side-channel protection.
 Trace output contains the submitted key and expanded keys. Use demonstration
 data and enable tracing only when those values can be shown. For real data,
 use a maintained cryptographic library and authenticated encryption.
+
+## Chapters 3 and 4: asymmetric cryptography and integrity labs
+
+The existing RSA encryption lab remains available. The following additional
+endpoints are implemented, tested, and marked available in the catalog.
+Chapter 3 entries belong to syllabus unit 1; chapter 4 entries belong to unit 2.
+Catalog entries expose a separate `chapter` field.
+
+| Chapter | Slug | Operations | Main inputs |
+|---|---|---|---|
+| 3 | `diffie-hellman` | `demo` | `p, g, alice_private, bob_private` |
+| 3 | `elgamal` | `demo, encrypt, decrypt` | `p, g, private_key, message, k`; decrypt: `c1, c2` |
+| 3 | `ecc` | `demo, encrypt, decrypt` | `p, a, b, gx, gy, order, private_key, k, mx, my`; decrypt: `c1x, c1y, c2x, c2y` |
+| 4 | `sha512` | `hash, verify` | `text, encoding, expected_digest` |
+| 4 | `sha3` | `hash, verify` | Same as SHA-512 plus `bits: 224, 256, 384, 512` |
+| 4 | `mac` | `generate, verify` | `text, encoding, key, key_encoding, expected_tag` |
+| 4 | `hmac` | `generate, verify` | Same as MAC plus `hash_algorithm` |
+| 4 | `rsa-signature` | `sign, verify` | `text, encoding, key_size, verification_text, signature, public_key` |
+| 4 | `ecdsa` | `sign, verify` | `text, encoding, curve, verification_text, signature, public_key` |
+
+Each path is `POST /algorithms/{slug}/execute`. The request envelope is:
+
+```json
+{
+  "operation": "demo",
+  "inputs": {"p": 23, "g": 5, "alice_private": 6, "bob_private": 15},
+  "options": {"show_steps": true}
+}
+```
+
+This Diffie-Hellman example yields public values 8 and 19 and a shared secret of 2.
+ElGamal defaults reproduce the syllabus example: p=23, g=5, x=6, M=10, k=3,
+with ciphertext (10,14). ECC defaults use y^2=x^3+2x+2 mod 17, G=(5,1),
+order 19, d=5, k=3, and M=(6,3); Q=(9,16) and ciphertext points
+C1=(10,6), C2=(6,14). Explicitly set both `c2x` and `c2y` to null when
+decrypting a valid C2 at infinity. ECC demonstrates EC ElGamal on message points,
+not a text-to-point encoding.
+
+Small-field integers are strictly typed and bounded to 1,000,000. Prime moduli,
+primitive roots, nonsingular curves, point membership, and base-point prime
+orders are validated. These deliberately small groups and exposed private inputs
+are for education.
+
+Messages use `encoding: "utf8"` (default) or `"hex"`, with at most 32,768 decoded
+bytes. Empty messages are valid. SHA-3 uses FIPS 202 domain separation, not original
+Keccak digests. Hash results include the real digest and processing parameters;
+traces explain padding and processing without fabricating internal round states.
+
+MAC is a family of constructions; this lab uses AES-CMAC as a concrete example.
+AES keys must be 16, 24, or 32 bytes. HMAC supports `sha256, sha512, sha3_256,
+sha3_512`, with keys of 1 to 4096 bytes and a real inner-digest trace. Hash/MAC
+verification requires an expected hexadecimal digest/tag and uses constant-time
+comparison. Invalid input returns the standard 422 envelope; a validly formatted
+but mismatched digest or tag returns `verified: false`.
+
+RSA signatures use RSA-PSS, SHA-256, MGF1-SHA256 and a 32-byte salt.
+Signing generates a fresh 2048- or 3072-bit key. ECDSA uses SHA-256 and P-256 or
+P-384; signatures are DER-encoded and also expose r and s. Both signing labs return
+the public key as PEM and the signature as hex; private key material is not returned.
+To verify independently, send `operation: "verify"` with the original `text`,
+`public_key` and `signature`. Verification never generates a new key.
+An optional `verification_text` lets a signing request demonstrate a tampered
+message. A cryptographic mismatch returns `verified: false`; malformed keys or
+hex data return 422.
+
+All new results include numbered `steps` with `title, calculation, detail`.
+Setting `show_steps: false` returns an empty list. Small ECC curves (p <= 101)
+also return `curve_points` for the finite-field visualization.
+
+Implementation references:
+[Python hashlib](https://docs.python.org/3/library/hashlib.html),
+[PyCA AES-CMAC](https://cryptography.io/en/stable/hazmat/primitives/mac/cmac/),
+[PyCA RSA signing](https://cryptography.io/en/stable/hazmat/primitives/asymmetric/rsa/),
+[PyCA elliptic-curve signing](https://cryptography.io/en/stable/hazmat/primitives/asymmetric/ec/).
+
+## Chapters 5-8: authentication, protocols, networks and emerging cryptography
+
+Thirty additional labs use the same `POST /algorithms/{slug}/execute` envelope.
+Their catalog entries expose `chapter`, `unit`, `operations` and availability.
+Typed inputs are listed in the generated `/docs` and `/openapi.json`.
+
+| Chapter | Implemented lab slugs |
+|---|---|
+| 5 | `password`, `otp`, `mfa`, `sso`, `zero-knowledge`, `access-control`, `rbac`, `firewall`, `ids`, `cloud-iam`, `zero-trust` |
+| 6 | `pgp`, `smime`, `ssl`, `tls`, `ssh`, `kerberos`, `bearer-token`, `jwt`, `oauth` |
+| 7 | `ipsec`, `ike`, `wpa2`, `wpa3`, `5g-aka`, `distributed` |
+| 8 | `ml-kem`, `ml-dsa`, `ascon`, `present` |
+
+Use `generate/verify` for passwords, OTPs and JWTs; `verify` for MFA;
+`demo/verify` for Schnorr; `evaluate` for policy/firewall/IDS labs;
+`simulate` for protocol models; `encapsulate` for ML-KEM; `sign/verify`
+for ML-DSA; and `encrypt/decrypt` for Ascon and PRESENT. `demo` also
+runs each lab's default workflow. Unsupported operations return 422.
+
+### Computation and simulation boundaries
+
+Results include `implementation`, a structured `summary`, and numbered
+`steps`. Policy decisions use `allowed` and `decision`; cryptographic
+verification uses `verified` or `matches`. Rejected valid requests return
+200 with a negative verdict. Malformed inputs return the standard 422 envelope.
+Protocol models also return `flow` entries with `from, to, message`.
+
+- Passwords use PBKDF2-HMAC-SHA256 with 16-64 byte salts and 10,000-600,000
+  iterations. Fixed demo defaults support reproducibility, not production tuning.
+- HOTP/TOTP compute actual RFC 4226/6238 HMAC/truncation values with SHA-1,
+  SHA-256 or SHA-512, six/eight digits and a bounded TOTP window. OTP replay
+  state and rate limiting are not persisted. MFA requires password AND OTP.
+- Schnorr uses a validated small prime-order subgroup and real proof equations.
+  Supplied nonces/challenges are educational; they are not secure randomness.
+- Matrix/RBAC/IAM/zero-trust evaluators enforce default deny and explicit-deny
+  precedence. Their JSON models are provider-neutral and bounded.
+- Firewall rules use first-match source CIDR, protocol and port evaluation.
+  IDS applies supplied signatures and per-source failed-login thresholds.
+  No host firewall or real traffic is modified.
+- JWT signs/verifies HS256 with a pinned algorithm and required issuer, audience
+  and integer iat/nbf/exp claims. Decoded claims remain untrusted unless all
+  checks pass. Verify mode requires the supplied token.
+- OAuth computes an actual RFC 7636 S256 PKCE challenge. Consent, state,
+  exact redirect binding, code expiry/reuse and scope are model inputs.
+- SSO and Kerberos are message-flow models with trust/time/replay conditions.
+  A sample Kerberos service ticket is really AES-GCM encrypted, but is not
+  a Kerberos ASN.1 ticket or a running KDC.
+- PGP and S/MIME models use real RSA-PSS signatures, RSA-OAEP key wrapping
+  and AES-GCM payload encryption. Their JSON envelopes are NOT OpenPGP packets
+  or CMS/S/MIME messages. PGP-key and X.509 trust are scenario conditions.
+- TLS/SSH/IKE/distributed-service models compute actual X25519, Ed25519,
+  illustrative HKDF and AES-GCM operations. These are NOT wire-compatible
+  protocol implementations or their exact key schedules. SSL is intentionally
+  demonstrated as a rejected obsolete protocol.
+- IPsec AH/ESP models compute HMAC-SHA256-128 or AES-GCM over an illustrative
+  SPI/sequence header. Tunnel/transport and a simplified monotonic anti-replay
+  policy are available; this does not generate RFC-formatted IP packets.
+- WPA2 computes PBKDF2-HMAC-SHA1 PMKs and the PTK PRF with model addresses
+  and random nonces. WPA3 SAE is a flow/policy simulation: SAE password-element
+  mapping, group arithmetic and EAPOL framing are not implemented.
+- 5G computes Milenage f1/f2/f3/f4/f5 and 5G RES*/K_AUSF/K_SEAF derivations.
+  USIM/core registration, SUCI and freshness/authentication policy are modelled.
+- ML-KEM-512/768/1024 and ML-DSA-44/65/87 use `pqcrypto==1.0.0`.
+  Keys are ephemeral. Private keys are not returned. ML-KEM protects message
+  bytes using HKDF/AES-GCM and can illustrate an X25519 hybrid combiner;
+  this combiner is not a standardized network-protocol encoding.
+- Ascon-AEAD128 runs the vendored CC0 reference linked by the Ascon designers.
+  A blank nonce generates a random 16-byte nonce. Decrypt mode requires
+  the original nonce and ciphertext including its 16-byte tag. This reference
+  is for education, not side-channel-hardened deployment.
+- PRESENT-80 handles exactly one 64-bit block and exposes all 31 rounds.
+  It is historical, unauthenticated and unsuitable for the modern IoT
+  confidentiality-and-integrity scenario; use the Ascon lab for that example.
+
+Example OTP request:
+
+```json
+{"operation":"generate","inputs":{"kind":"totp","timestamp":59,"digits":8}}
+```
+
+The default RFC secret gives `94287082`. For verification pass
+`operation: "verify"` and `code`. For ML-DSA verification, pass the original
+`parameter_set`, message `text`, hexadecimal `public_key` and `signature`.
+
+Chapter 8 does not prescribe named algorithms. The selected representative
+families cover post-quantum key establishment/signatures and lightweight
+authenticated encryption/historical block-cipher design. This is not an
+exhaustive implementation of every PQC or lightweight candidate.
+
+Primary references:
+[RFC 4226](https://www.rfc-editor.org/rfc/rfc4226),
+[RFC 6238](https://www.rfc-editor.org/rfc/rfc6238),
+[RFC 7636](https://www.rfc-editor.org/rfc/rfc7636),
+[FIPS 203 ML-KEM](https://csrc.nist.gov/pubs/fips/203/final),
+[FIPS 204 ML-DSA](https://csrc.nist.gov/pubs/fips/204/final),
+[NIST SP 800-232](https://csrc.nist.gov/pubs/sp/800/232/final),
+[Ascon reference implementations](https://ascon.isec.tugraz.at/implementations.html).
+
+## Audit completion: remaining chapter 1-4 exercises
+
+Fourteen additional labs close the specific gaps found in the detailed lesson
+plans and review questions. AES, DES, their deferred block-mode lessons and
+the standalone AES-GCM lesson remain out of scope for this change.
+
+| Slug | Operations | Purpose |
+|---|---|---|
+| `columnar` | encrypt/decrypt | Keyword-sorted columns, stable duplicate letters, ragged final rows |
+| `double-transposition` | encrypt/decrypt | The syllabus's separate row and column permutations |
+| `caesar-analysis` | analyze | Exhaustive 26-shift enumeration and heuristic English scoring |
+| `frequency-analysis` | analyze | Letter histogram, reference frequencies and repeated digraphs |
+| `a51` | generate/encrypt/decrypt | Real A5/1 initialization, clocking and both 114-bit bursts |
+| `rc4-ksa` | trace | Configurable N-element state, KSA swaps and PRGA outputs |
+| `rsa-numeric` | encrypt/decrypt | Single numeric-block textbook RSA with small primes |
+| `rsa-signature-numeric` | sign/verify | Textbook small-digest RSA arithmetic |
+| `ecc-arithmetic` | add/double/multiply | Freely selected points, infinity and scalar multiplication |
+| `ecdh` | exchange | Small-curve public/shared point computations |
+| `ecdsa-numeric` | sign/verify | Explicit ephemeral point, r/s and verification scalars |
+| `x509` | issue/verify | Real RSA-signed certificates, path validation and local signed CRLs |
+| `kdc` | distribute | Symmetric session-key distribution using actual authenticated envelopes |
+| `sha512-trace` | trace | Real selected-block schedule expansion and 80 compression rounds |
+
+All use `POST /algorithms/{slug}/execute` with the standard
+`inputs, operation, options.show_steps` envelope; `demo` also runs each
+default example. Structured values are in `summary`; certificate PEMs and
+the SHA-512 digest are also returned in separately named fields. Inputs are
+typed, bounded and documented in OpenAPI. Invalid input uses the 422 envelope.
+
+### Classical variants and cryptanalysis
+
+Columnar transposition accepts `text` and `keyword` (1-32 ASCII letters).
+It removes nonletters, uses stable alphabetical keyword ordering, and does not
+pad the short final row. Encryption/decryption therefore preserve the normalized
+length. Double transposition accepts `rows, columns, row_order, column_order`;
+orders are one-based source selections. It supports multiple row-major grids,
+pads encryption with X, and retains fillers during decryption.
+
+Caesar analysis returns every shift including the identity. Chi-square ranking
+against an English reference is a heuristic, not guaranteed plaintext recovery.
+Frequency analysis returns 26 observed/reference percentages and common digraphs;
+it does not claim to solve arbitrary monoalphabetic substitutions.
+
+### A5/1 and simplified RC4
+
+A5/1 accepts an 8-byte hexadecimal `key` and a 22-bit numeric `frame` COUNT.
+Key bytes are loaded in supplied order with each byte's least significant bit
+first. This is the pedagogical reference convention; libosmocore uses reversed
+key-byte loading and converts absolute GSM frame numbers to COUNT. Both bursts
+are packed MSB first; only two bits of the last byte are valid. An optional
+message/ciphertext is limited to 14 UTF-8 bytes within the downlink burst.
+
+The default key `1223456789abcdef` and COUNT 308 produce downlink
+`534eaa582fe8151ab6e1855a728c00` and uplink
+`24fd35a35d5fb6526d32f906df1ac0`. The independent libosmocore regression
+vector is also tested with the explicit byte-order/COUNT conversions.
+
+The RC4 teaching lab accepts N from 2 through 256, a key of integers in
+[0,N-1], and an optional initial permutation. Every KSA swap and up to 256
+PRGA outputs are returned. With N=4 and key [2,1,3,0], scheduled S=[1,2,3,0].
+Small-state outputs are symbols modulo N, not RC4 bytes. Both ciphers are obsolete.
+
+### Numerical public-key examples
+
+Numeric RSA permits 0 <= M < n without the byte-based RSA lab's n>255
+restriction. Prime inputs are bounded to 1,000,000. Key generation exposes
+Euclidean steps and modular inversion; exponentiation exposes the actual binary
+square-and-multiply steps. Examples:
+
+```json
+{"operation":"encrypt","inputs":{"p":11,"q":17,"e":7,"message":8}}
+```
+
+This returns n=187, phi=160, d=23, ciphertext=134, recovered_message=8.
+
+```json
+{"operation":"sign","inputs":{"p":5,"q":11,"e":3,"digest":9}}
+```
+
+This returns n=55, phi=40, d=27 and signature=4. Verify independently with
+`{"operation":"verify","inputs":{"n":55,"e":3,"digest":9,"signature":4}}`.
+These operations are textbook arithmetic without hashing/encoding/padding;
+the existing RSA-PSS lab remains the real signature-primitive example.
+
+Point arithmetic accepts bounded prime-field parameters and arbitrary valid
+P/Q points. Both coordinates null represent infinity. For the model-paper
+curve y^2=x^3+x+7 mod 17, P=(2,0), Q=(1,3), P+Q=(6,12) and 2P=O.
+
+ECDH validates a prime-order subgroup and computes both public and shared
+points. Numerical ECDSA accepts an already-truncated digest representative z;
+it does not silently substitute a new message hash. Its default curve
+p=17,a=2,b=2,G=(5,1),n=19 with d=7,k=3,z=9 gives Q=(0,6) and (r,s)=(10,1).
+Verify mode needs only the public point and supplied signature. Small curves,
+chosen nonces and exposed private values are educational only.
+
+### PKI and key distribution
+
+The certificate lab creates a local root, intermediate and DNS server
+certificate signed with RSA/SHA-256. It sets SAN, key usage, extended server
+usage, CA constraints and key identifiers. Verify mode accepts the three PEMs
+and expected DNS name, uses the PyCA path verifier with a specified UTC time,
+and optionally checks a signed intermediate-CA CRL. It verifies the CRL issuer,
+signature, freshness and leaf serial. Without a CRL, revocation is explicitly
+reported as unchecked. No trust store is modified; no OCSP/network fetching
+occurs; private keys are not returned.
+
+The KDC lab uses two supplied 256-bit master keys and a random session key,
+with separate ChaCha20-Poly1305 envelopes for Alice and Bob. It tests ticket
+authentication, time bounds, modelled replay state, key agreement and actual
+message protection. It reports N(N-1)/2 pairwise keys versus N KDC master keys
+(4950 versus 100 for the syllabus example). It is an educational protocol model,
+not a deployed KDC, and does not persist identities or replay state.
+
+### SHA-512 reference trace
+
+Unlike the earlier workflow-only hash lab, `sha512-trace` computes its own
+schedule and compression states. It accepts at most 4096 UTF-8 bytes and a
+zero-based `trace_block`. All blocks are computed; the selected block exposes
+all 80 schedule words, 64 expansion calculations, 80 actual round register states,
+and feed-forward chaining. Exact integer roots derive the FIPS initial values
+and round constants. Tests compare the full digest independently with hashlib
+for empty, Unicode, multi-block and boundary-length messages.
+
+Primary implementation/test references:
+[FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final),
+[PyCA X.509 verification](https://cryptography.io/en/stable/x509/verification/),
+[libosmocore A5 regression vectors](https://github.com/osmocom/libosmocore/blob/master/tests/a5/a5_test.c).
+
+### Optional visualization state
+
+Individual trace steps may include an additive `visual` object. Existing text
+fields and endpoints remain unchanged. The frontend treats this data as a
+snapshot of a computed step, never as a new algorithm input.
+
+- A5/1 `lfsr`: previous/current registers, widths, clock taps, clocked register
+  indexes, majority bit, output bit and bit index.
+- RC4 `permutation`: KSA/PRGA phase, before/after permutation, i/j and the
+  actual key or output value.
+- ECC `ec-point`: left/right operands, result, curve coefficient and modulus;
+  null represents the point at infinity.
+- SHA-512 `sha-registers`: round, eight hexadecimal working registers,
+  schedule word, constant, T1 and T2.
+- PRESENT `present`: round, input, round key, and states after key XOR,
+  substitution and permutation.
+
+Metadata is optional. Other views derive labelled movements from the returned
+permutation or display actual workflow inputs, outputs and verification results.

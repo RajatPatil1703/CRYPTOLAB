@@ -1,3 +1,4 @@
+import PlaybackControls from './PlaybackControls.jsx'
 import React, { useState, useEffect } from 'react';
 import TerminalEmpty from './TerminalEmpty.jsx';
 
@@ -11,7 +12,7 @@ const MonoalphabeticConsole = ({ steps = [], outputText, status = 'idle', cipher
   const keyArray = (cipherKey || "ABCDEFGHIJKLMNOPQRSTUVWXYZ").toUpperCase().split("");
 
   useEffect(() => {
-    setCurrentStep(maxSteps);
+    setCurrentStep(maxSteps ? 1 : 0);
   }, [steps, maxSteps]);
 
   const handleCopy = () => {
@@ -38,39 +39,7 @@ const MonoalphabeticConsole = ({ steps = [], outputText, status = 'idle', cipher
         </span>
       </div>
 
-      {/* Playback Controls */}
-      {maxSteps > 0 && (
-        <div className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-850 border-b border-gray-100 dark:border-gray-700 overflow-x-auto">
-          <button 
-            onClick={() => setCurrentStep(0)}
-            disabled={currentStep === 0}
-            className="px-2 py-1 text-xs font-medium bg-gray-200 dark:bg-gray-700 rounded hover:bg-gray-300 disabled:opacity-40"
-          >
-            Reset Steps
-          </button>
-          <button 
-            onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
-            disabled={currentStep === 0}
-            className="px-2 py-1 text-xs font-medium bg-gray-200 dark:bg-gray-700 rounded hover:bg-gray-300 disabled:opacity-40"
-          >
-            Previous
-          </button>
-          <button 
-            onClick={() => setCurrentStep(Math.min(maxSteps, currentStep + 1))}
-            disabled={currentStep === maxSteps}
-            className="px-2 py-1 text-xs font-medium bg-gray-200 dark:bg-gray-700 rounded hover:bg-gray-300 disabled:opacity-40"
-          >
-            Next
-          </button>
-          <button 
-            onClick={() => setCurrentStep(maxSteps)}
-            disabled={currentStep === maxSteps}
-            className="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-400 rounded hover:bg-green-200 disabled:opacity-40 ml-auto"
-          >
-            Execute All
-          </button>
-        </div>
-      )}
+      {maxSteps > 0 && <PlaybackControls count={maxSteps} index={Math.max(0, currentStep - 1)} onChange={(index) => setCurrentStep(index + 1)} runKey={steps} />}
 
       <div className="flex-1 p-4 overflow-y-auto flex flex-col gap-6">
         
@@ -98,7 +67,7 @@ const MonoalphabeticConsole = ({ steps = [], outputText, status = 'idle', cipher
                   }`}
                 >
                   <span className="font-bold text-gray-800 dark:text-gray-200 text-sm">{plainChar}</span>
-                  <span className="text-gray-400 text-[10px] my-0.5">↓</span>
+                  <span className="text-gray-400 text-[10px] my-0.5">{operation === 'decrypt' ? '↑' : '↓'}</span>
                   <span className="font-mono font-bold text-blue-600 dark:text-blue-400 text-sm">{cipherChar}</span>
                 </div>
               );

@@ -97,6 +97,7 @@ ALGORITHMS = [
         "slug": "rsa",
         "category": "asymmetric",
         "unit": 1,
+        "chapter": 3,
         "description": "A public-key cryptosystem based on modular arithmetic and integer factorization.",
         "operations": ["key_generation", "encrypt", "decrypt"],
         "available": True,
@@ -107,9 +108,10 @@ ALGORITHMS = [
         "slug": "diffie-hellman",
         "category": "asymmetric",
         "unit": 1,
+        "chapter": 3,
         "description": "A method for establishing a shared secret over a public channel.",
-        "operations": ["generate_public_values", "derive_shared_secret"],
-        "available": False,
+        "operations": ["demo"],
+        "available": True,
     },
     {
         "id": "sha512",
@@ -117,9 +119,10 @@ ALGORITHMS = [
         "slug": "sha512",
         "category": "integrity",
         "unit": 2,
+        "chapter": 4,
         "description": "A cryptographic hash function producing a 512-bit digest.",
-        "operations": ["hash"],
-        "available": False,
+        "operations": ["hash", "verify"],
+        "available": True,
     },
     {
         "id": "sha3",
@@ -127,9 +130,10 @@ ALGORITHMS = [
         "slug": "sha3",
         "category": "integrity",
         "unit": 2,
+        "chapter": 4,
         "description": "A family of hash functions based on the Keccak sponge construction.",
-        "operations": ["hash"],
-        "available": False,
+        "operations": ["hash", "verify"],
+        "available": True,
     },
     {
         "id": "tls",
@@ -141,4 +145,102 @@ ALGORITHMS = [
         "operations": ["simulate"],
         "available": False,
     },
+    {
+        "id": "elgamal",
+        "slug": "elgamal",
+        "name": "ElGamal Cryptosystem",
+        "category": "asymmetric",
+        "unit": 1,
+        "chapter": 3,
+        "description": "Generate a public key, encrypt a numeric message, and recover it.",
+        "operations": [
+            "demo",
+            "encrypt",
+            "decrypt"
+        ],
+        "available": True
+    },
+    {
+        "id": "ecc",
+        "slug": "ecc",
+        "name": "Elliptic Curve Cryptography",
+        "category": "asymmetric",
+        "unit": 1,
+        "chapter": 3,
+        "description": "Explore point addition, doubling, key generation, and EC ElGamal encryption.",
+        "operations": [
+            "demo",
+            "encrypt",
+            "decrypt"
+        ],
+        "available": True
+    },
+    {
+        "id": "mac",
+        "slug": "mac",
+        "name": "MAC (AES-CMAC)",
+        "category": "integrity",
+        "unit": 2,
+        "chapter": 4,
+        "description": "Generate and verify a block-cipher message authentication code.",
+        "operations": [
+            "generate",
+            "verify"
+        ],
+        "available": True
+    },
+    {
+        "id": "hmac",
+        "slug": "hmac",
+        "name": "HMAC",
+        "category": "integrity",
+        "unit": 2,
+        "chapter": 4,
+        "description": "Follow the inner and outer hashes of a keyed message authentication code.",
+        "operations": [
+            "generate",
+            "verify"
+        ],
+        "available": True
+    },
+    {
+        "id": "rsa-signature",
+        "slug": "rsa-signature",
+        "name": "RSA Digital Signature",
+        "category": "integrity",
+        "unit": 2,
+        "chapter": 4,
+        "description": "Sign with RSA-PSS and independently verify signed messages.",
+        "operations": [
+            "sign",
+            "verify"
+        ],
+        "available": True
+    },
+    {
+        "id": "ecdsa",
+        "slug": "ecdsa",
+        "name": "ECDSA",
+        "category": "integrity",
+        "unit": 2,
+        "chapter": 4,
+        "description": "Create elliptic-curve signatures and detect message tampering.",
+        "operations": [
+            "sign",
+            "verify"
+        ],
+        "available": True
+    },
 ]
+
+# The chapter 5-8 descriptors are shared by catalog queries and coverage tests.
+from app.registry.security_catalog import SECURITY_LABS
+for _entry in SECURITY_LABS:
+    _existing = next((item for item in ALGORITHMS if item["slug"] == _entry["slug"]), None)
+    if _existing is None:
+        ALGORITHMS.append(_entry)
+    else:
+        _existing.update(_entry)
+
+from app.registry.completion_catalog import COMPLETION_LABS
+ALGORITHMS.extend(COMPLETION_LABS)
