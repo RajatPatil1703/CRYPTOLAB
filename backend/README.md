@@ -30,8 +30,8 @@ Open:
 ## Implemented labs
 
 Classical and symmetric labs: Caesar, monoalphabetic substitution, Playfair,
-Hill, transposition, and RC4. The existing RSA lab supports byte-wise textbook
-encryption and decryption.
+Hill, transposition, RC4, AES-128, and single-block DES. The existing RSA lab
+supports byte-wise textbook encryption and decryption.
 
 Chapter 3: RSA, Diffie-Hellman, ElGamal, and elliptic-curve point arithmetic
 with EC ElGamal encryption/decryption.
@@ -48,8 +48,9 @@ in the UI and API; they do not configure real services or network devices.
 The full-syllabus audit adds 14 further exercises: keyword/double transposition,
 cryptanalysis, A5/1, configurable RC4 KSA, numerical RSA/signatures, selectable
 ECC arithmetic, ECDH, numerical ECDSA, real local X.509/CRL verification,
-symmetric KDC distribution, and a true SHA-512 compression trace.
-AES, DES and their deferred mode lessons are not implemented by this addition.
+symmetric KDC distribution, and a true SHA-512 compression trace. AES and DES
+are available as educational single-block backend labs; their deferred mode
+lessons are not implemented. DES is obsolete and must not protect real data.
 
 Install the updated requirements before running. Signature and AES-CMAC
 implementations use the cryptography package; ML-KEM and ML-DSA require pqcrypto. Run tests with

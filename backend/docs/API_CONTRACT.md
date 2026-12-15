@@ -245,6 +245,65 @@ Trace output contains the submitted key and expanded keys. Use demonstration
 data and enable tracing only when those values can be shown. For real data,
 use a maintained cryptographic library and authenticated encryption.
 
+## DES execution (educational)
+
+`POST /api/v1/algorithms/des/execute` encrypts or decrypts exactly one 8-byte
+block using a 16-hex-character DES key. The key input is 64 bits including
+parity positions; PC-1 discards the parity bits, leaving a 56-bit effective
+key. DES uses 16 Feistel rounds. Input accepts uppercase or lowercase
+hexadecimal; whitespace, prefixes, padding, additional fields, and malformed
+or differently sized blocks and keys are rejected.
+
+```json
+{
+  "operation": "encrypt",
+  "inputs": {
+    "text": "0123456789ABCDEF",
+    "key": "133457799BBCDFF1"
+  },
+  "options": {"show_steps": true}
+}
+```
+
+`operation` is `encrypt` or `decrypt`; for decryption, `inputs.text` contains
+the ciphertext block. `options` is optional, and `show_steps` defaults to
+`false`. When false, `data.execution_steps` is empty and no key or state trace
+is returned. When true, `data.initial_state` and `data.final_state` expose the
+permutation boundaries, and `data.execution_steps` contains all 16 rounds:
+round key, prior halves, expansion, key XOR, S-box output, P-permutation
+output, and new halves. `data.round_key_order` is `forward` for encryption
+and `reverse` for decryption. Trace output includes the input key; only enable
+it for demonstration data.
+
+The success response follows the standard envelope and returns the output as
+16 lowercase hexadecimal characters:
+
+```json
+{
+  "success": true,
+  "data": {
+    "operation": "encrypt",
+    "output_text": "85e813540f0ab405",
+    "execution_steps": [],
+    "educational_note": "DES is obsolete for protecting sensitive data because its effective key length is only 56 bits. This implementation processes one block for education."
+  },
+  "metadata": {"algorithm": "DES", "version": "1.0", "educational": true}
+}
+```
+
+This implementation has no mode of operation, padding, authentication,
+multi-block processing, or production side-channel protections. DES is
+historically important but obsolete for protecting real-world sensitive data:
+its 56-bit effective key is vulnerable to brute-force search. Use modern
+authenticated encryption from a maintained cryptographic library for real
+applications.
+
+The classic known-answer vector maps plaintext `0123456789ABCDEF` with key
+`133457799BBCDFF1` to ciphertext `85E813540F0AB405`. The Stallings Table 4.2
+vector maps plaintext `02468ACEECA86420` with key `0F1571C947D9E859` to
+ciphertext `DA02CE3A89ECAC3B`. Automated tests verify encryption and decryption
+in both directions.
+
 ## Chapters 3 and 4: asymmetric cryptography and integrity labs
 
 The existing RSA encryption lab remains available. The following additional

@@ -11,12 +11,14 @@ from app.api.v1.endpoints import (
     rc4,
     rsa,
     aes,
+    des,
 )
 
 
 router = APIRouter()
 router.include_router(rc4.router, tags=["RC4"])
 router.include_router(aes.router, tags=["AES"])
+router.include_router(des.router, tags=["DES"])
 
 router.include_router(
     health.router,
