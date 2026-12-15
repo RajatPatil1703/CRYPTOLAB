@@ -92,16 +92,6 @@ ALGORITHMS = [
         "available": True,
     },
     {
-        "id": "des",
-        "name": "DES",
-        "slug": "des",
-        "category": "symmetric",
-        "unit": 1,
-        "description": "A historically important 64-bit block cipher with a 56-bit effective key, for educational study only.",
-        "operations": ["encrypt", "decrypt"],
-        "available": True,
-    },
-    {
         "id": "rsa",
         "name": "RSA",
         "slug": "rsa",
